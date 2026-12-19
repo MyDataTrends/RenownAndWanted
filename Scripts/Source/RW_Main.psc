@@ -146,7 +146,6 @@ bool reputationChecked = false
 int pendingGiftHold = -1
 FormList[] giftLists
 GlobalVariable[] hpG   ; the hold's house price global, None for holds without a city house to buy
-bool thaneCountsBlocked = false  ; a thane total refused SetValue this session (constant in the winning plugin)
 
 ; OnInit runs while a save is still loading (a quest added to a running game); the engine then reset this script's
 ; arrays mid-loop (2026-10-23: 'Cannot access an element of a None array' in Setup). Setup waits 2 s instead.
@@ -165,7 +164,6 @@ Event OnUpdate()
 EndEvent
 
 Function OnGameLoad()
-	thaneCountsBlocked = false  ; load order may have changed: try the thane totals again
 	Setup()
 EndFunction
 
@@ -801,28 +799,14 @@ EndFunction
 
 ; Vanilla counts friends toward a hold's thane quest (FavorJarlsMakeFriendsScript, through the Story Manager's
 ; relationship-change event), up to FriendsTotalMajorHold / MinorHold (5 / 3). Friends made here count too, so the
-; totals are raised (MCM). Both globals are Constant in Skyrim.esm and refuse SetValue ('Cannot set the value of a
-; constant GlobalVariable', 2026-12-18 report); RenownWanted.esp overrides them with the flag cleared. If a plugin
-; loaded later puts the flag back, say so once instead of failing every tick.
+; totals are raised (MCM).
 Function ApplyThaneCounts()
-	if thaneCountsBlocked
-		return
+	if FriendsTotalMajorHold && gThaneMajor.GetValue() > 0.0
+		FriendsTotalMajorHold.SetValue(gThaneMajor.GetValue())
 	endif
-	bool ok = SetThaneTotal(FriendsTotalMajorHold, gThaneMajor.GetValue())
-	ok = SetThaneTotal(FriendsTotalMinorHold, gThaneMinor.GetValue()) && ok
-	if !ok
-		thaneCountsBlocked = true
-		Notify("Renown and Wanted: another plugin locks the thane friend counts. Load RenownWanted.esp after it.")
-		Log("thane totals: SetValue refused (FriendsTotalMajorHold " + FriendsTotalMajorHold.GetValue() + ", MinorHold " + FriendsTotalMinorHold.GetValue() + "); a later plugin overrides them as Constant")
+	if FriendsTotalMinorHold && gThaneMinor.GetValue() > 0.0
+		FriendsTotalMinorHold.SetValue(gThaneMinor.GetValue())
 	endif
-EndFunction
-
-bool Function SetThaneTotal(GlobalVariable g, float want)
-	if !g || want <= 0.0 || g.GetValue() == want
-		return true
-	endif
-	g.SetValue(want)
-	return g.GetValue() == want
 EndFunction
 
 Function HoldLife(Actor player, int h)
