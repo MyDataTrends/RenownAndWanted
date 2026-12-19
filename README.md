@@ -86,8 +86,10 @@ Holds: 0 Whiterun, 1 Eastmarch, 2 the Rift, 3 Haafingar, 4 the Reach, 5 the Pale
 - For the settings and status page: [MCM Helper](https://www.nexusmods.com/skyrimspecialedition/mods/53000) and
   [SkyUI](https://www.nexusmods.com/skyrimspecialedition/mods/12604)
 
-`RenownWanted.esp` is flagged light (ESL) and has only Skyrim.esm as a master. Tested on Skyrim 1.6.1170 (Steam), in a
-Requiem list.
+`RenownWanted.esp` is flagged light (ESL) and has only Skyrim.esm as a master. It overrides two vanilla globals,
+FriendsTotalMajorHold and FriendsTotalMinorHold (the friends needed for thane), only to clear their Constant flag so
+the thane settings can apply; a plugin that overrides them as well should load before it. Tested on Skyrim 1.6.1170
+(Steam), in a Requiem list.
 
 ## Building
 `Scripts/Source/` are the Papyrus scripts (they import PapyrusUtil and powerofthree's Papyrus Extender sources).

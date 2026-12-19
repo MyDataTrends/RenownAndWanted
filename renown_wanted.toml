@@ -368,6 +368,12 @@ edid = "RW_ThaneMinor"
 value = 5.0
 late = true
 
+# ---- 1.1.1 (2026-12-19): overrides of two Skyrim.esm globals, Constant flag cleared, values unchanged.
+# FriendsTotalMajorHold [GLOB:00087E25] (Short, 5) and FriendsTotalMinorHold [GLOB:00087E26] (Short, 3) are Constant
+# in Skyrim.esm, so RW_Main.ApplyThaneCounts' SetValue failed ('Cannot set the value of a constant GlobalVariable').
+# These two records were added to RenownWanted.esp by hand (no form ids of ours are used or shifted); modgen has no
+# override entry yet, so the next build must carry them or the thane counts break again.
+
 [[record]]
 type = "FLST"
 edid = "RW_GiftsWhiterun"
